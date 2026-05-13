@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 interface SequencePuzzleProps {
   difficulty: number;
@@ -15,6 +15,7 @@ const colors = [
 
 export const SequencePuzzle: React.FC<SequencePuzzleProps> = ({ difficulty, onComplete, onMistake }) => {
   const [sequence, setSequence] = useState<number[]>([]);
+  const sequenceRef = useRef<number[]>([]);
   const [playerSequence, setPlayerSequence] = useState<number[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeButton, setActiveButton] = useState<number | null>(null);
@@ -25,7 +26,8 @@ export const SequencePuzzle: React.FC<SequencePuzzleProps> = ({ difficulty, onCo
   }, []);
 
   const startNewRound = () => {
-    const newSequence = [...sequence, Math.floor(Math.random() * 4)];
+    const newSequence = [...sequenceRef.current, Math.floor(Math.random() * 4)];
+    sequenceRef.current = newSequence;
     setSequence(newSequence);
     setPlayerSequence([]);
     setRound(prev => prev + 1);
@@ -55,6 +57,7 @@ export const SequencePuzzle: React.FC<SequencePuzzleProps> = ({ difficulty, onCo
     if (newPlayerSequence[newPlayerSequence.length - 1] !== sequence[newPlayerSequence.length - 1]) {
       onMistake();
       setTimeout(() => {
+        sequenceRef.current = [];
         setSequence([]);
         setPlayerSequence([]);
         setRound(0);

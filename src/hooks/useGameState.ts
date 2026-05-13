@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { GameState, Achievement } from '../types/game';
+import { GameState } from '../types/game';
 import { initialAchievements } from '../data/achievements';
 
 const STORAGE_KEY = 'puzzle_game_state';
@@ -68,12 +68,18 @@ export const useGameState = () => {
   };
 
   const updateAchievementProgress = (achievementId: string, progress: number) => {
-    setGameState(prev => ({
-      ...prev,
-      achievements: prev.achievements.map(a =>
-        a.id === achievementId ? { ...a, progress: Math.min(progress, a.target) } : a
-      ),
-    }));
+    setGameState(prev => {
+      const achievement = prev.achievements.find(a => a.id === achievementId);
+      if (achievement && achievement.progress === Math.min(progress, achievement.target)) {
+        return prev;
+      }
+      return {
+        ...prev,
+        achievements: prev.achievements.map(a =>
+          a.id === achievementId ? { ...a, progress: Math.min(progress, a.target) } : a
+        ),
+      };
+    });
   };
 
   const resetGame = () => {

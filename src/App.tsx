@@ -5,16 +5,21 @@ import { AchievementsScreen } from './components/AchievementsScreen';
 import { LevelSelectScreen } from './components/LevelSelectScreen';
 import { GameOverScreen } from './components/GameOverScreen';
 import { LevelCompleteScreen } from './components/LevelCompleteScreen';
+import { FreePlaySelect } from './components/FreePlaySelect';
+import { FreePlayGame } from './components/FreePlayGame';
 import { useGameState } from './hooks/useGameState';
+import { PuzzleType } from './types/game';
 import { levels } from './data/levels';
 
-type Screen = 'menu' | 'game' | 'achievements' | 'levels' | 'gameOver' | 'levelComplete';
+type Screen = 'menu' | 'game' | 'achievements' | 'levels' | 'gameOver' | 'levelComplete' | 'freeplay' | 'freeplayGame';
 
 function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('menu');
   const [selectedLevel, setSelectedLevel] = useState(1);
   const [levelScore, setLevelScore] = useState(0);
   const [timeBonus, setTimeBonus] = useState(0);
+  const [freeplayType, setFreeplayType] = useState<PuzzleType>('memory');
+  const [freeplayDifficulty, setFreeplayDifficulty] = useState(1);
   
   const {
     gameState,
@@ -60,9 +65,9 @@ function App() {
     setCurrentScreen('game');
   };
 
-  const handleLevelComplete = (timeRemaining: number) => {
+  const handleLevelComplete = (timeRemaining: number, levelBaseScore: number) => {
     const bonus = Math.floor(timeRemaining * 10);
-    setLevelScore(gameState.score);
+    setLevelScore(levelBaseScore);
     setTimeBonus(bonus);
     completeLevel(selectedLevel, timeRemaining);
     setCurrentScreen('levelComplete');
@@ -112,11 +117,31 @@ function App() {
           onStartGame={handleStartGame}
           onShowAchievements={() => setCurrentScreen('achievements')}
           onShowLevels={() => setCurrentScreen('levels')}
+          onFreePlay={() => setCurrentScreen('freeplay')}
           onResetGame={() => {
             if (confirm('Are you sure you want to reset all progress?')) {
               resetGame();
             }
           }}
+        />
+      )}
+
+      {currentScreen === 'freeplay' && (
+        <FreePlaySelect
+          onStart={(type, difficulty) => {
+            setFreeplayType(type);
+            setFreeplayDifficulty(difficulty);
+            setCurrentScreen('freeplayGame');
+          }}
+          onBack={() => setCurrentScreen('menu')}
+        />
+      )}
+
+      {currentScreen === 'freeplayGame' && (
+        <FreePlayGame
+          puzzleType={freeplayType}
+          difficulty={freeplayDifficulty}
+          onBack={() => setCurrentScreen('freeplay')}
         />
       )}
 

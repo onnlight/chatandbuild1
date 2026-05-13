@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trophy, Play, Award, RotateCcw } from 'lucide-react';
+import { Trophy, Play, Award, RotateCcw, Gamepad2 } from 'lucide-react';
 import { GameState } from '../types/game';
 
 interface MainMenuProps {
@@ -7,6 +7,7 @@ interface MainMenuProps {
   onStartGame: () => void;
   onShowAchievements: () => void;
   onShowLevels: () => void;
+  onFreePlay: () => void;
   onResetGame: () => void;
 }
 
@@ -15,6 +16,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   onStartGame,
   onShowAchievements,
   onShowLevels,
+  onFreePlay,
   onResetGame,
 }) => {
   const unlockedAchievements = gameState.achievements.filter(a => a.unlocked).length;
@@ -69,6 +71,14 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           >
             <Award size={24} />
             Achievements ({unlockedAchievements}/{gameState.achievements.length})
+          </button>
+
+          <button
+            onClick={onFreePlay}
+            className="w-full py-4 bg-gray-700 text-white rounded-xl font-semibold text-xl hover:bg-gray-600 transform hover:scale-105 transition-all flex items-center justify-center gap-3"
+          >
+            <Gamepad2 size={24} />
+            Free Play
           </button>
 
           <button

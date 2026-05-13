@@ -48,10 +48,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const handleComplete = (puzzleMistakes?: number) => {
     const timeTaken = Math.floor((Date.now() - startTime) / 1000);
     const baseScore = level.targetScore;
-    const timeBonus = Math.floor(timeRemaining * 10);
-    const totalScore = baseScore + timeBonus;
     
-    onScoreUpdate(totalScore);
+    onScoreUpdate(baseScore);
 
     if (timeTaken < 20) {
       onAchievement('speed_demon');
@@ -69,7 +67,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       onAchievement('pattern_master', 1);
     }
 
-    onComplete(timeRemaining);
+    onComplete(timeRemaining, baseScore);
   };
 
   const handleSequenceComplete = (sequenceLength: number) => {
